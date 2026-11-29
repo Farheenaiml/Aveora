@@ -1,0 +1,95 @@
+{
+  "name": "AVEORA - Job market refresh",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Every Sunday",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggersAtDay": [
+                0
+              ],
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2",
+      "name": "Build demand data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const base = {\n  'Full-Stack Developer': {'TypeScript':6,'Docker':5,'Testing':5,'System Design':5},\n  'Data Analyst': {'Power BI':6,'A/B Testing':4,'Python':8},\n  'Backend Developer': {'Caching':4,'Docker':6,'System Design':7}\n};\n// Demo: simulate market drift. In production, replace with a job-board API / RSS + LLM skill extraction node.\nreturn Object.entries(base).map(([role, skills]) => ({ json: { role, skills: Object.fromEntries(Object.entries(skills).map(([k,v]) => [k, Math.max(1, Math.min(10, v + (Math.random() > 0.5 ? 1 : 0)))])) } }));"
+      }
+    },
+    {
+      "id": "3",
+      "name": "Push to AVEORA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-BACKEND.onrender.com/api/market/refresh",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Webhook-Secret",
+              "value": "YOUR_WEBHOOK_SECRET"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ role: $json.role, skills: $json.skills }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Every Sunday": {
+      "main": [
+        [
+          {
+            "node": "Build demand data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build demand data": {
+      "main": [
+        [
+          {
+            "node": "Push to AVEORA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

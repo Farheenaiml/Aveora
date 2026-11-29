@@ -1,0 +1,52 @@
+{
+  "name": "AVEORA - Coach notification (Telegram)",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Backend webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "aveora-notify",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "id": "2",
+      "name": "Send Telegram message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=🧭 AVEORA coach for {{ $json.body.user }}:\n{{ $json.body.message }}",
+        "additionalFields": {}
+      }
+    }
+  ],
+  "connections": {
+    "Backend webhook": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
